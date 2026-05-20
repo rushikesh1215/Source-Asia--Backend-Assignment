@@ -4,7 +4,6 @@ import (
 	"Assignment/helper"
 	"Assignment/internal"
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"strings"
 )
@@ -14,7 +13,7 @@ func (ps *ProductStore) GetProductHandler(
 	r *http.Request,
 ) {
 	sku := strings.TrimPrefix(r.URL.Path, "/api/v1/products/")
-fmt.Println(sku)
+
 	if sku == "" {
 		helper.SendJSONError(w, "missing product id", http.StatusBadRequest)
 		return
