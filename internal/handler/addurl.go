@@ -1,7 +1,8 @@
-package internal
+package handler
 
 import (
 	"Assignment/helper"
+	"Assignment/internal"
 	"encoding/json"
 	"net/http"
 	"strings"
@@ -9,7 +10,7 @@ import (
 
 func (ps *ProductStore) AddMediaHandler(w http.ResponseWriter,r *http.Request,){
 
-	productID := strings.TrimPrefix(r.URL.Path, "/products/")
+	productID := strings.TrimPrefix(r.URL.Path, "/api/v1/products/")
 	productID = strings.TrimSuffix(productID, "/media")
 
 	if productID == "" {
@@ -17,7 +18,7 @@ func (ps *ProductStore) AddMediaHandler(w http.ResponseWriter,r *http.Request,){
 		return
 	}
 
-	var req MediaRequest
+	var req internal.MediaRequest
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 	     helper.SendJSONError(w, "invalid request body", http.StatusBadRequest)
@@ -35,20 +36,20 @@ func (ps *ProductStore) AddMediaHandler(w http.ResponseWriter,r *http.Request,){
 		return
 	}
 
-	if !validateURLs(req.ImageURLs) ||
-		!validateURLs(req.VideoURLs) {
+	if !helper.ValidateURLs(req.ImageURLs) ||
+		!helper.ValidateURLs(req.VideoURLs) {
 
 		helper.SendJSONError(w, "invalid urls", http.StatusBadRequest)
 		return
 	}
 
-	shardIndex := helper.GetShardIndex(productID, int(totalShards))
+	shardIndex := helper.GetShardIndex(productID, int(internal.TotalShards))
 	shard := &ps.shards[shardIndex]
 
-	shard.mu.Lock()
-	defer shard.mu.Unlock()
+	shard.Mu.Lock()
+	defer shard.Mu.Unlock()
 
-	product, ok := shard.products[productID]
+	product, ok := shard.Products[productID]
 
 	if !ok {
 		helper.SendJSONError(w, "product not found", http.StatusNotFound)
@@ -64,7 +65,17 @@ func (ps *ProductStore) AddMediaHandler(w http.ResponseWriter,r *http.Request,){
 		product.VideoURLs,
 		req.VideoURLs...,
 	)
+	response:=res{
+		Status: "urls added successfully",
+		Update_data:*product,
+	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(product)
+	json.NewEncoder(w).Encode(response)
+}
+
+type res struct{
+	Status string
+	Update_data any
+
 }

@@ -1,8 +1,7 @@
 package main
 
 import (
-	"Assignment/helper"
-	"Assignment/internal"
+	"Assignment/internal/router"
 	"context"
 	"fmt"
 	"net/http"
@@ -11,28 +10,12 @@ import (
 	"syscall"
 	"time"
 )
-func request(w http.ResponseWriter, r *http.Request) {
-	
-   helper.SendJSONSuccess(w,"Request Accepted",http.StatusOK)	
-  
-}
+
 
 func main() {
 
-    ratelimiter:=internal.NewRateLimiter(5,10 * time.Second)
-	productStore:=internal.NewProductStore()
-	
-	router:= http.NewServeMux()
-    
-
-	router.HandleFunc("POST /request",ratelimiter.Middleware(request))
-	router.HandleFunc("GET /stats/{id}",ratelimiter.StatsHandler)
-	router.HandleFunc("POST /products/",productStore.ValidationMiddleware(productStore.AddProductHandler))
-    router.HandleFunc("GET /products/",productStore.ListProductsHandler)
-    router.HandleFunc("GET /products/{id}",productStore.GetProductHandler)
-	router.HandleFunc("POST /products/{id}/media",productStore.AddMediaHandler)
-
-	Port:=3000
+    router:=router.NewRouter()
+    Port:=3000
 
 	server:=&http.Server{
 		Addr: fmt.Sprintf(":%d",Port),
@@ -44,14 +27,14 @@ func main() {
 	signal.Notify(shutdownSignal, os.Interrupt, syscall.SIGTERM)
 
 	go func() {
-		fmt.Printf("Server is starting on port %d ...",Port)
+		fmt.Printf("Server is starting on port %d ...\n",Port)
 		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			fmt.Printf("Server error: %v\n", err)
 		}
 	}()
 
 	<-shutdownSignal
-	fmt.Println("\nShutdown signal received. Cleaning up...")
+	fmt.Println("Shutdown signal received. Cleaning up...")
 
 	
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)

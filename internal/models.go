@@ -39,16 +39,14 @@ type Product struct {
 }
 
 type ProductShard struct {
-	mu sync.RWMutex
-	products map[string]*Product
+	Mu sync.RWMutex
+	Products map[string]*Product
 }
 
-type ProductStore struct {
-	shards []ProductShard
-}
+
 
 type shard int
-const totalShards shard=32
+const TotalShards shard=32
 
 type ProductListItem struct {
 		ID         string `json:"id"`

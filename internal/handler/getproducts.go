@@ -1,6 +1,7 @@
-package internal
+package handler
 
 import (
+	"Assignment/internal"
 	"encoding/json"
 	"net/http"
 	"strconv"
@@ -33,7 +34,7 @@ func (ps *ProductStore) ListProductsHandler(w http.ResponseWriter,r *http.Reques
 	}
 
 
-	products := make([]ProductListItem, 0)
+	products := make([]internal.ProductListItem, 0)
 
 	skipped := 0
 
@@ -41,9 +42,9 @@ func (ps *ProductStore) ListProductsHandler(w http.ResponseWriter,r *http.Reques
 
 		shard := &ps.shards[i]
 
-		shard.mu.RLock()
+		shard.Mu.RLock()
 
-		for _, product := range shard.products {
+		for _, product := range shard.Products {
 
 			if skipped < offset {
 				skipped++
@@ -54,7 +55,7 @@ func (ps *ProductStore) ListProductsHandler(w http.ResponseWriter,r *http.Reques
 				break
 			}
 
-			products = append(products, ProductListItem{
+			products = append(products, internal.ProductListItem{
 				ID:         product.ID,
 				Name:       product.Name,
 				SKU:        product.SKU,
@@ -63,7 +64,7 @@ func (ps *ProductStore) ListProductsHandler(w http.ResponseWriter,r *http.Reques
 			})
 		}
 
-		shard.mu.RUnlock()
+		shard.Mu.RUnlock()
 
 		if len(products) >= limit {
 			break

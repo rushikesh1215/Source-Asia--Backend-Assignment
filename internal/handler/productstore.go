@@ -1,11 +1,11 @@
-package internal
+package handler
 
 import (
 	"Assignment/helper"
+	"Assignment/internal"
 	"context"
 	"encoding/json"
 	"net/http"
-	"net/url"
 	"strings"
 )
 
@@ -15,11 +15,11 @@ const ProductContextKey contextKey = "product"
 
 func NewProductStore() *ProductStore {
 
-	shards := make([]ProductShard, totalShards)
+	shards := make([]internal.ProductShard, internal.TotalShards)
 
 	for i := range shards {
-		shards[i] = ProductShard{
-			products: make(map[string]*Product),
+		shards[i] = internal.ProductShard{
+			Products:make(map[string]*internal.Product),
 		}
 	}
 
@@ -28,35 +28,15 @@ func NewProductStore() *ProductStore {
 	}
 }
 
-func validateURLs(urls []string) bool {
-
-		for _, rawURL := range urls {
-		
-			if len(rawURL) > 2048 {
-					return false
-				}
-
-			parsedURL, err := url.Parse(rawURL)
-
-			if err != nil {
-					return false				
-				}
-
-			if parsedURL.Scheme != "http" &&
-					parsedURL.Scheme != "https" {
-					return false
-				}
-			}
-			return true
+type ProductStore struct {
+	shards []internal.ProductShard
 }
-
-
 
 func (ps ProductStore) ValidationMiddleware(next http.HandlerFunc,) http.HandlerFunc {
 
 	return http.HandlerFunc(func(w http.ResponseWriter,r *http.Request,) {
 
-		var product Product
+		var product internal.Product
 
 		err := json.NewDecoder(r.Body).Decode(&product)
 
@@ -108,7 +88,7 @@ func (ps ProductStore) ValidationMiddleware(next http.HandlerFunc,) http.Handler
 		}
 
 
-		if !validateURLs(product.ImageURLs) {
+		if !helper.ValidateURLs(product.ImageURLs) {
 			helper.SendJSONError(
 				w,
 				"invalid image urls",
@@ -117,7 +97,7 @@ func (ps ProductStore) ValidationMiddleware(next http.HandlerFunc,) http.Handler
 			return
 		}
 
-		if !validateURLs(product.VideoURLs) {
+		if !helper.ValidateURLs(product.VideoURLs) {
 			helper.SendJSONError(
 				w,
 				"invalid video urls",
@@ -127,15 +107,15 @@ func (ps ProductStore) ValidationMiddleware(next http.HandlerFunc,) http.Handler
 		}
 
 		
-		shardIndex := helper.GetShardIndex(product.SKU,int(totalShards))
+		shardIndex := helper.GetShardIndex(product.SKU,int(internal.TotalShards))
 
 		shard := &ps.shards[shardIndex]
 
-		shard.mu.RLock()
+		shard.Mu.RLock()
 
-		_, exists := shard.products[product.SKU]
+		_, exists := shard.Products[product.SKU]
 
-		shard.mu.RUnlock()
+		shard.Mu.RUnlock()
 
 		if exists {
 			helper.SendJSONError(
