@@ -1,6 +1,7 @@
 package main
 
 import (
+	"Assignment/internal"
 	"context"
 	"fmt"
 	"net/http"
@@ -14,10 +15,11 @@ func h(w http.ResponseWriter, r *http.Request) {
 
 }
 func main() {
-	
-	fmt.Println("hello")
+
+    ratelimiter:=internal.NewRateLimiter(5,10 * time.Second)
 	router:= http.NewServeMux()
-	router.HandleFunc("/",h)
+	router.HandleFunc("/",ratelimiter.Middleware(h))
+
 	Port:=3000
 
 	server:=&http.Server{
