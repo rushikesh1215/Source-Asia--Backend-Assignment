@@ -1,9 +1,14 @@
 package internal
 
 import (
+	"encoding/json"
 	"sync"
 	"time"
 )
+type RateLimitRequest struct {
+	UserID  string          `json:"user_id"`
+	Payload json.RawMessage `json:"payload"`
+}
 
 type Client struct {
 	mu       sync.Mutex
