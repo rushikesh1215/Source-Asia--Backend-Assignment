@@ -1,6 +1,7 @@
 package main
 
 import (
+	"Assignment/helper"
 	"Assignment/internal"
 	"context"
 	"fmt"
@@ -10,15 +11,18 @@ import (
 	"syscall"
 	"time"
 )
-func h(w http.ResponseWriter, r *http.Request) {
-	fmt.Fprintf(w,"hello")
-
+func request(w http.ResponseWriter, r *http.Request) {
+	
+   helper.SendJSONSuccess(w,"Request Accepted",http.StatusOK)	
+  
 }
+
 func main() {
 
     ratelimiter:=internal.NewRateLimiter(5,10 * time.Second)
 	router:= http.NewServeMux()
-	router.HandleFunc("/",ratelimiter.Middleware(h))
+	router.HandleFunc("POST /request",ratelimiter.Middleware(request))
+	router.HandleFunc("GET /stats/{id}",ratelimiter.StatsHandler)
 
 	Port:=3000
 

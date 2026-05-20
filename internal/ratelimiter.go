@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"strings"
 	"time"
 )
 
@@ -74,4 +75,49 @@ func(rl *RateLimiter) Middleware(next http.HandlerFunc) http.HandlerFunc{
 
 
 	}
+}
+
+func (rl *RateLimiter) StatsHandler(
+	w http.ResponseWriter,
+	r *http.Request,
+) {
+
+	userID := strings.TrimPrefix(r.URL.Path, "/stats/")
+
+	if userID == "" {
+		helper.SendJSONError(w, "missing id", http.StatusBadRequest)
+		return
+	}
+
+	clientAny, ok := rl.clients.Load(userID)
+
+	if !ok {
+	helper.SendJSONError(w, "user not found", http.StatusNotFound)
+		return
+	}
+
+	client := clientAny.(*Client)
+
+	client.mu.Lock()
+	defer client.mu.Unlock()
+
+	now := time.Now()
+	windowStart := now.Add(-rl.window)
+
+	activeRequests := 0
+
+	for _, t := range client.requests {
+		if t.After(windowStart) {
+			activeRequests++
+		}
+	}
+
+	response := map[string]interface{}{
+		"accepted_requests_current_window": activeRequests,
+		"rejected_requests_total": client.rejected,
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+
+	json.NewEncoder(w).Encode(response)
 }
