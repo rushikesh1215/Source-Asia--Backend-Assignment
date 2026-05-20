@@ -20,9 +20,14 @@ func request(w http.ResponseWriter, r *http.Request) {
 func main() {
 
     ratelimiter:=internal.NewRateLimiter(5,10 * time.Second)
+	productStore:=internal.NewProductStore()
+	
 	router:= http.NewServeMux()
+    
+
 	router.HandleFunc("POST /request",ratelimiter.Middleware(request))
 	router.HandleFunc("GET /stats/{id}",ratelimiter.StatsHandler)
+	router.HandleFunc("POST /products/",productStore.ValidationMiddleware(productStore.AddProductHandler))
 
 	Port:=3000
 

@@ -29,3 +29,19 @@ type RateLimiter struct {
 	totalAccepted uint64
 	totalRejected uint64
 }
+
+type Product struct {
+	ID        string   `json:"id"`
+	Name      string   `json:"name"`
+	SKU       string   `json:"sku"`
+	ImageURLs []string `json:"image_urls"`
+	VideoURLs []string `json:"video_urls"`
+}
+
+type ProductShard struct {
+	mu sync.RWMutex
+	products map[string]*Product
+}
+
+type shard int
+const totalShards shard=32
