@@ -43,5 +43,22 @@ type ProductShard struct {
 	products map[string]*Product
 }
 
+type ProductStore struct {
+	shards []ProductShard
+}
+
 type shard int
 const totalShards shard=32
+
+type ProductListItem struct {
+		ID         string `json:"id"`
+		Name       string `json:"name"`
+		SKU        string `json:"sku"`
+		ImageCount int    `json:"image_count"`
+		VideoCount int    `json:"video_count"`
+	}
+
+type MediaRequest struct {
+	ImageURLs []string `json:"image_urls"`
+	VideoURLs []string `json:"video_urls"`
+}

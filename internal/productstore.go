@@ -13,10 +13,6 @@ type contextKey string
 
 const ProductContextKey contextKey = "product"
 
-type ProductStore struct {
-	shards []ProductShard
-}
-
 func NewProductStore() *ProductStore {
 
 	shards := make([]ProductShard, totalShards)

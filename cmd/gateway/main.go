@@ -28,6 +28,9 @@ func main() {
 	router.HandleFunc("POST /request",ratelimiter.Middleware(request))
 	router.HandleFunc("GET /stats/{id}",ratelimiter.StatsHandler)
 	router.HandleFunc("POST /products/",productStore.ValidationMiddleware(productStore.AddProductHandler))
+    router.HandleFunc("GET /products/",productStore.ListProductsHandler)
+    router.HandleFunc("GET /products/{id}",productStore.GetProductHandler)
+	router.HandleFunc("POST /products/{id}/media",productStore.AddMediaHandler)
 
 	Port:=3000
 
