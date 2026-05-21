@@ -16,7 +16,7 @@ func NewRouter() *http.ServeMux {
 	router.HandleFunc("POST /request",ratelimiter.Middleware(handler.Request))
 	router.HandleFunc("GET /stats/{id}",ratelimiter.StatsHandler)
 	router.HandleFunc("POST /api/v1/products",productStore.ValidationMiddleware(productStore.AddProductHandler))
-    router.HandleFunc("GET /api/v1/products/",productStore.ListProductsHandler)
+    router.HandleFunc("GET /api/v1/products",productStore.ListProductsHandler)
     router.HandleFunc("GET /api/v1/products/{id}",productStore.GetProductHandler)
 	router.HandleFunc("POST /api/v1/products/{id}/media",productStore.AddMediaHandler)
     
