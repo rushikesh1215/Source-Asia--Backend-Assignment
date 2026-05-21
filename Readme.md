@@ -360,6 +360,13 @@ Typical production flow:
 - CDN fetches from object storage on cache miss
 - Cached media returned with low latency
 
+
+## Future Enhancements
+
+- Introduce standardized API response structures for consistent success/error handling across all endpoints.
+- Add distributed caching/rate limiting using Redis.
+- Improve pagination with cursor-based pagination for large datasets.
+
 ## AI Assistance
 
 AI tools were used during development for architectural brainstorming, concurrency design discussions.
